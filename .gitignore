@@ -18,3 +18,4 @@ keystore.properties
 ios/App/Pods/
 ios/DerivedData/
 .DS_Store
+dist-demo/

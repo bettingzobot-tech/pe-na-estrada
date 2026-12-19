@@ -22,7 +22,8 @@ const SRC = path.join(ROOT, 'src');
 const PUB = path.join(ROOT, 'public');
 const target = (process.argv.find((a) => a.startsWith('--target=')) || '--target=web').split('=')[1];
 const NATIVE = target === 'native';
-const OUT = path.join(ROOT, NATIVE ? 'dist-native' : 'dist');
+const DEMO = target === 'demo'; // demonstração sem login (para mostrar o app sem conta)
+const OUT = path.join(ROOT, NATIVE ? 'dist-native' : DEMO ? 'dist-demo' : 'dist');
 const pkg = JSON.parse(await fs.readFile(path.join(ROOT, 'package.json'), 'utf8'));
 
 const hash = (s) => crypto.createHash('sha256').update(s).digest('hex').slice(0, 10);
@@ -90,7 +91,11 @@ async function page(file) {
 
   html = html.replace(
     '<!-- native-bridge -->',
-    NATIVE ? `<script src="${await bridge()}"></script>` : ''
+    NATIVE
+      ? `<script src="${await bridge()}"></script>`
+      : DEMO
+        ? `<script src="${await js('demo.js', ['scripts/demo/demo.js'])}"></script>`
+        : ''
   );
   await fs.writeFile(path.join(OUT, file), html);
 }
@@ -116,7 +121,8 @@ await fs.cp(PUB, OUT, { recursive: true });
 await fs.mkdir(path.join(OUT, 'assets'), { recursive: true });
 
 const todas = (await fs.readdir(SRC)).filter((f) => f.endsWith('.html'));
-const paginas = NATIVE ? todas.filter((f) => !['index.html', 'admin.html'].includes(f)) : todas;
+const paginas =
+  NATIVE || DEMO ? todas.filter((f) => !['index.html', 'admin.html'].includes(f)) : todas;
 for (const p of paginas) await page(p);
 
 let extra = '';
@@ -129,10 +135,22 @@ if (NATIVE) {
   );
   for (const f of ['CNAME', '.nojekyll', 'manifest.webmanifest'])
     await fs.rm(path.join(OUT, f), { force: true });
+} else if (DEMO) {
+  // a demonstração abre direto no app
+  const app = await fs.readFile(path.join(OUT, 'app.html'), 'utf8');
+  await fs.writeFile(
+    path.join(OUT, 'index.html'),
+    app.replace(
+      '</title>',
+      '</title><meta name="claude:search" content="Demonstração do app Pé na Estrada: cole a agenda de shows e o app monta o cronograma de turnê em imagem e PDF para a equipe. Abas para criar, ver o cronograma, alinhar, mapa de palco, editar e conta, em tema escuro com menu inferior.">'
+    )
+  );
+  for (const f of ['CNAME', '.nojekyll', 'manifest.webmanifest'])
+    await fs.rm(path.join(OUT, f), { force: true });
 } else {
   extra = ' · service worker ' + (await serviceWorker(paginas));
 }
 
 console.log(
-  `✔ ${NATIVE ? 'dist-native' : 'dist'}: ${paginas.length} páginas, ${assets.size} arquivos gerados${extra} (${Date.now() - t0} ms)`
+  `✔ ${path.basename(OUT)}: ${paginas.length} páginas, ${assets.size} arquivos gerados${extra} (${Date.now() - t0} ms)`
 );
