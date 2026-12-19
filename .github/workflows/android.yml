@@ -8,6 +8,9 @@ on:
   push:
     tags: ['v*']
 
+permissions:
+  contents: write # para publicar o APK de teste em Releases
+
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -37,6 +40,16 @@ jobs:
         with:
           name: pe-na-estrada-teste.apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Publicar APK de teste em Releases (download direto no celular)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSAO=$(node -p "require('./package.json').version")
+          cp android/app/build/outputs/apk/debug/app-debug.apk "pe-na-estrada-$VERSAO-teste.apk"
+          gh release delete teste --yes --cleanup-tag 2>/dev/null || true
+          gh release create teste "pe-na-estrada-$VERSAO-teste.apk" --prerelease \
+            --target "$GITHUB_SHA" --title "APK de teste $VERSAO" \
+            --notes "Versão de teste para instalar direto no Android. Gerada em $(date -u +%d/%m/%Y) a partir de $GITHUB_SHA."
 
       - name: Chave de assinatura
         id: chave
