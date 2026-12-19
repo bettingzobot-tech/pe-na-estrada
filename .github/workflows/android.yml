@@ -1,0 +1,62 @@
+# Gera o app Android.
+#  - Sempre: APK de teste (instala direto no celular) -> aba Actions > execução > Artifacts.
+#  - Com os segredos de assinatura configurados: AAB assinado para enviar à Google Play.
+# Rode manualmente (Actions > Android > Run workflow) ou criando uma tag v1.18.0.
+name: Android
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npm run build:native
+      - run: npx cap sync android
+
+      - name: APK de teste
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pe-na-estrada-teste.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Chave de assinatura
+        id: chave
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: AAB para a Google Play
+        if: steps.chave.outputs.ok == 'true'
+        working-directory: android
+        env:
+          PNE_KEYSTORE_FILE: ${{ runner.temp }}/release.jks
+          PNE_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          PNE_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          PNE_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        if: steps.chave.outputs.ok == 'true'
+        with:
+          name: pe-na-estrada-play-store
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/apk/release/app-release.apk

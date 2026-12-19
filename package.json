@@ -1,0 +1,41 @@
+{
+  "name": "pe-na-estrada",
+  "version": "1.18.0",
+  "description": "Pé na Estrada — cronograma de turnê pronto para a equipe (web, Android e iOS).",
+  "scripts": {
+    "dev": "node tools/build.mjs && node tools/serve.mjs dist",
+    "build": "node tools/build.mjs",
+    "build:native": "node tools/build.mjs --target=native",
+    "preview": "node tools/serve.mjs dist",
+    "format": "prettier --write \"src/**/*.{js,css}\" tools",
+    "cap:sync": "npm run build:native && cap sync",
+    "android": "npm run cap:sync && cap open android",
+    "ios": "npm run cap:sync && cap open ios",
+    "assets": "capacitor-assets generate --android --ios --iconBackgroundColor \"#1463ff\" --splashBackgroundColor \"#0b0d12\" --splashBackgroundColorDark \"#0b0d12\"",
+    "test": "node tools/smoke-test.mjs",
+    "icons": "node tools/make-icons.cjs && npm run assets"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/keyboard": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  }
+}

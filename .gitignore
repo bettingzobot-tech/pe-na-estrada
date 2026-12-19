@@ -1,0 +1,20 @@
+node_modules/
+dist/
+dist-native/
+# Capacitor: gerados a cada "cap sync"
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/*.keystore
+*.jks
+*.keystore
+keystore.properties
+ios/App/Pods/
+ios/DerivedData/
+.DS_Store

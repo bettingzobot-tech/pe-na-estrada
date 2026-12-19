@@ -1,0 +1,34 @@
+{
+  "appId": "online.penaestrada.app",
+  "appName": "Pé na Estrada",
+  "webDir": "dist-native",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0b0d12"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0b0d12",
+    "scheme": "Pé na Estrada"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 3000,
+      "launchAutoHide": false,
+      "backgroundColor": "#0b0d12",
+      "showSpinner": false,
+      "androidScaleType": "CENTER_CROP",
+      "splashFullScreen": false,
+      "splashImmersive": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0b0d12",
+      "overlaysWebView": false
+    },
+    "Keyboard": {
+      "resize": "native",
+      "resizeOnFullScreen": true
+    }
+  }
+}

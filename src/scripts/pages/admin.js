@@ -1,0 +1,405 @@
+const SB_URL = 'https://bzjejlacpidygsbitlrz.supabase.co',
+  SB_KEY = 'sb_publishable__x-uAXezw8-M-a38mP2oNw__Hkw-msh';
+const $ = (s) => document.querySelector(s);
+let sb = null,
+  LINHAS = [],
+  ARMADO = null;
+const PLANOS = [
+  ['Mensal (30 dias)', 30],
+  ['Semestral (180 dias)', 180],
+  ['Anual (365 dias)', 365],
+];
+const fmt = (x) =>
+  x
+    ? new Date(x).toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '-';
+const so = (s) => String(s || '').replace(/\D/g, '');
+function aviso(t, tipo) {
+  const a = $('#aviso');
+  a.textContent = t;
+  a.className = 'msg ' + (tipo || 'e');
+  if (!t) a.className = 'msg';
+}
+function situ(r) {
+  const n = Date.now();
+  if (r.plano_ate && Date.parse(r.plano_ate) > n) return ['Plano ativo', 'c1'];
+  if (r.teste_ate && Date.parse(r.teste_ate) > n) return ['Em teste', 'c2'];
+  return ['Vencido', 'c3'];
+}
+function td(tr, t) {
+  const c = document.createElement('td');
+  if (t != null) c.textContent = t;
+  tr.appendChild(c);
+  return c;
+}
+function doc(r) {
+  const d = so(r.documento);
+  return (r.tipo === 'PJ' ? 'CNPJ ' : 'CPF ') + d + (r.razao_social ? '\n' + r.razao_social : '');
+}
+function render() {
+  const q = $('#q').value.trim().toLowerCase(),
+    tb = $('#tb');
+  tb.textContent = '';
+  const lista = LINHAS.filter(
+    (r) =>
+      !q ||
+      [r.nome, r.email, r.artista, r.documento, r.razao_social].join(' ').toLowerCase().includes(q)
+  );
+  let t = 0,
+    e = 0,
+    p = 0,
+    v = 0;
+  LINHAS.forEach((r) => {
+    t++;
+    const s = situ(r)[0];
+    if (s === 'Em teste') e++;
+    else if (s === 'Plano ativo') p++;
+    else v++;
+  });
+  $('#k0').textContent = t;
+  $('#k1').textContent = e;
+  $('#k2').textContent = p;
+  $('#k3').textContent = v;
+  lista.forEach((r) => {
+    const tr = document.createElement('tr');
+    const c1 = td(tr);
+    const b = document.createElement('b');
+    b.textContent = r.nome || '(sem nome)';
+    c1.append(b, document.createElement('br'));
+    const s1 = document.createElement('small');
+    s1.textContent = r.email;
+    c1.append(s1);
+    const c2 = td(tr, doc(r));
+    c2.style.whiteSpace = 'pre-line';
+    const c3 = td(tr);
+    const w = so(r.whatsapp);
+    if (w.length >= 10 && w.length <= 11) {
+      const a = document.createElement('a');
+      a.href = 'https://wa.me/55' + w;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = r.whatsapp;
+      c3.append(a);
+    } else c3.textContent = r.whatsapp || '-';
+    td(tr, (r.artista || '-') + (r.funcao ? ' · ' + r.funcao : ''));
+    td(tr, fmt(r.criado_em));
+    td(tr, fmt(r.teste_ate));
+    td(tr, fmt(r.plano_ate));
+    const [st, cl] = situ(r);
+    const c8 = td(tr);
+    const ch = document.createElement('span');
+    ch.className = 'chip ' + cl;
+    ch.textContent = st;
+    c8.append(ch);
+    const c9 = td(tr);
+    const ac = document.createElement('div');
+    ac.className = 'ac';
+    if (ARMADO && ARMADO.email === r.email) {
+      const m = document.createElement('span');
+      m.textContent =
+        ARMADO.tipo === 'lib' ? 'Liberar ' + ARMADO.dias + ' dias?' : 'Revogar o plano?';
+      const sim = document.createElement('button');
+      sim.textContent = 'Sim';
+      sim.onclick = () => executa(r);
+      const nao = document.createElement('button');
+      nao.className = 's';
+      nao.textContent = 'Não';
+      nao.onclick = () => {
+        ARMADO = null;
+        render();
+      };
+      ac.append(m, sim, nao);
+    } else {
+      const sel = document.createElement('select');
+      PLANOS.forEach((p) => {
+        const o = document.createElement('option');
+        o.value = p[1];
+        o.textContent = p[0];
+        sel.append(o);
+      });
+      const lib = document.createElement('button');
+      lib.textContent = 'Confirmar pagamento';
+      lib.onclick = () => {
+        ARMADO = { email: r.email, tipo: 'lib', dias: +sel.value };
+        render();
+      };
+      ac.append(sel, lib);
+      if (r.plano_ate && Date.parse(r.plano_ate) > Date.now()) {
+        const rv = document.createElement('button');
+        rv.className = 'd';
+        rv.textContent = 'Revogar';
+        rv.onclick = () => {
+          ARMADO = { email: r.email, tipo: 'rev' };
+          render();
+        };
+        ac.append(rv);
+      }
+    }
+    c9.append(ac);
+    tb.append(tr);
+  });
+  if (!lista.length) {
+    const tr = document.createElement('tr');
+    const c = td(tr, 'Nenhum cliente encontrado.');
+    c.colSpan = 9;
+    tb.append(tr);
+  }
+}
+async function executa(r) {
+  const a = ARMADO;
+  ARMADO = null;
+  aviso('');
+  try {
+    if (a.tipo === 'lib') {
+      const x = await sb.rpc('liberar_plano', { p_email: r.email, p_dias: a.dias });
+      if (x.error) throw x.error;
+      aviso(
+        'Plano liberado para ' +
+          r.email +
+          ' até ' +
+          fmt(x.data) +
+          '. O app do cliente atualiza na próxima vez que abrir com internet.',
+        'o'
+      );
+    } else {
+      const x = await sb.rpc('revogar_plano', { p_email: r.email });
+      if (x.error) throw x.error;
+      aviso('Plano revogado para ' + r.email + '.', 'o');
+    }
+  } catch (e) {
+    aviso('Não foi possível concluir: ' + (e.message || e));
+  }
+  await carrega();
+}
+async function carrega() {
+  const x = await sb
+    .from('perfis')
+    .select('*')
+    .order('criado_em', { ascending: false })
+    .limit(1000);
+  if (x.error) {
+    aviso('Não foi possível carregar os clientes: ' + x.error.message);
+    return;
+  }
+  LINHAS = Array.isArray(x.data) ? x.data : [];
+  render();
+  renderFila();
+}
+function csvCel(v) {
+  let s = String(v == null ? '' : v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+$('#csv').onclick = () => {
+  const cols = [
+    'nome',
+    'email',
+    'tipo',
+    'documento',
+    'razao_social',
+    'whatsapp',
+    'cep',
+    'rua',
+    'numero',
+    'complemento',
+    'bairro',
+    'cidade',
+    'uf',
+    'artista',
+    'funcao',
+    'aceita_novidades',
+    'criado_em',
+    'teste_ate',
+    'plano_ate',
+  ];
+  const txt = [cols.join(',')]
+    .concat(LINHAS.map((r) => cols.map((c) => csvCel(r[c])).join(',')))
+    .join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + txt], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'clientes-pe-na-estrada.csv';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+};
+$('#q').oninput = render;
+$('#rec').onclick = () => {
+  ARMADO = null;
+  aviso('');
+  carrega();
+};
+$('#sair').onclick = async () => {
+  try {
+    await sb.auth.signOut();
+  } catch (e) {}
+  location.replace('entrar.html');
+};
+
+const DIA = 864e5;
+const MSG = {
+  t1: (n) =>
+    'Oi, ' +
+    n +
+    '! Aqui é do Pé na Estrada. O seu teste grátis termina em breve. Para continuar montando os cronogramas, o plano mensal é R$ 99, o semestral R$ 499 e o anual R$ 899. O pagamento é por Pix, dentro do app, na aba Conta. Qualquer dúvida, é só responder aqui.',
+  t2: (n) =>
+    'Oi, ' +
+    n +
+    '! Aqui é do Pé na Estrada. O seu teste grátis acabou e o app ficou só para visualização. Para voltar a editar e baixar os cronogramas, o plano mensal é R$ 99, o semestral R$ 499 e o anual R$ 899, com pagamento por Pix na aba Conta. Posso ajudar?',
+  p1: (n) =>
+    'Oi, ' +
+    n +
+    '! Aqui é do Pé na Estrada. O seu plano vence em poucos dias. Para renovar, entre no app, aba Conta, e escolha o plano para pagar por Pix. Depois me mande o comprovante por aqui que eu confirmo.',
+  p2: (n) =>
+    'Oi, ' +
+    n +
+    '! Aqui é do Pé na Estrada. O seu plano venceu e o app voltou para o modo visualização. Para renovar, entre na aba Conta e pague por Pix. Depois me mande o comprovante por aqui que eu confirmo.',
+};
+const GRUPOS = [
+  ['t1', 'Teste acaba em até 24 horas'],
+  ['p1', 'Plano vence em até 5 dias'],
+  ['t2', 'Teste vencido sem plano (últimos 14 dias)'],
+  ['p2', 'Plano vencido (últimos 14 dias)'],
+];
+function grupo(r) {
+  const n = Date.now(),
+    T = Date.parse(r.teste_ate || ''),
+    P = Date.parse(r.plano_ate || '');
+  if (P > n) return P - n <= 5 * DIA ? 'p1' : null;
+  if (T > n) return T - n <= DIA ? 't1' : null;
+  if (P && n - P <= 14 * DIA) return 'p2';
+  if (T && n - T <= 14 * DIA) return 't2';
+  return null;
+}
+function renderFila() {
+  const f = $('#fila');
+  f.textContent = '';
+  const por = {};
+  LINHAS.forEach((r) => {
+    const g = grupo(r);
+    if (g) (por[g] = por[g] || []).push(r);
+  });
+  let total = 0;
+  for (const [g, tit] of GRUPOS) {
+    const L = por[g] || [];
+    if (!L.length) continue;
+    total += L.length;
+    const h = document.createElement('h3');
+    h.style.cssText = 'font-size:15px;margin:14px 0 4px';
+    h.textContent = tit + ' (' + L.length + ')';
+    f.append(h);
+    for (const r of L) {
+      const d = document.createElement('div');
+      d.style.cssText =
+        'border:1px solid #ccc;border-radius:8px;padding:8px 10px;margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+      const t = document.createElement('span');
+      t.style.flex = '1 1 220px';
+      t.textContent = (r.nome || '(sem nome)') + ' · ' + (r.artista || '-');
+      d.append(t);
+      const w = so(r.whatsapp);
+      if (w.length >= 10 && w.length <= 11) {
+        const a = document.createElement('a');
+        a.href =
+          'https://wa.me/55' +
+          w +
+          '?text=' +
+          encodeURIComponent(MSG[g]((r.nome || '').split(' ')[0] || 'tudo bem'));
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = 'Abrir WhatsApp com a mensagem';
+        a.style.cssText = 'display:inline-block;padding:10px 6px';
+        d.append(a);
+      } else {
+        const x = document.createElement('small');
+        x.textContent = 'sem WhatsApp válido: ' + r.email;
+        d.append(x);
+      }
+      f.append(d);
+    }
+  }
+  if (!total) f.textContent = 'Ninguém para contatar agora.';
+}
+
+async function carregaAv() {
+  const x = await sb.from('avisos').select('*').order('criado_em', { ascending: false }).limit(50);
+  const l = $('#avl');
+  l.textContent = '';
+  if (x.error) {
+    l.textContent = 'Não foi possível carregar os comunicados: ' + x.error.message;
+    return;
+  }
+  for (const r of Array.isArray(x.data) ? x.data : []) {
+    const d = document.createElement('div');
+    d.style.cssText =
+      'border:1px solid #ccc;border-radius:8px;padding:8px 10px;margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap';
+    const t = document.createElement('span');
+    t.style.flex = '1 1 240px';
+    const vivo = r.ativo && (!r.ate || new Date(r.ate) > new Date());
+    t.textContent =
+      (r.tipo === 'promo' ? '[Promoção] ' : '[Aviso] ') +
+      r.titulo +
+      ' (' +
+      (vivo ? 'no ar' : 'encerrado') +
+      (r.ate ? ', até ' + new Date(r.ate).toLocaleDateString('pt-BR') : '') +
+      ')';
+    d.append(t);
+    if (vivo) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 's';
+      b.textContent = 'Encerrar';
+      b.onclick = async () => {
+        const u = await sb.from('avisos').update({ ativo: false }).eq('id', r.id);
+        if (u.error) return aviso('Erro: ' + u.error.message);
+        carregaAv();
+      };
+      d.append(b);
+    }
+    l.append(d);
+  }
+}
+$('#avf').onsubmit = async (e) => {
+  e.preventDefault();
+  const dias = Math.max(1, Math.min(365, parseInt($('#avd').value) || 7));
+  const x = await sb
+    .from('avisos')
+    .insert({
+      titulo: $('#avt').value.trim(),
+      texto: $('#avx').value.trim(),
+      tipo: $('#avtp').value,
+      ate: new Date(Date.now() + dias * 864e5).toISOString(),
+    });
+  if (x.error) return aviso('Não foi possível publicar: ' + x.error.message);
+  $('#avf').reset();
+  $('#avd').value = 7;
+  aviso('Comunicado publicado.', 'o');
+  carregaAv();
+};
+(async () => {
+  if (!window.supabase) {
+    $('#sem').hidden = false;
+    $('#semt').textContent = 'Não foi possível carregar o painel.';
+    return;
+  }
+  sb = window.supabase.createClient(SB_URL, SB_KEY);
+  const s = await sb.auth.getSession();
+  if (!s.data || !s.data.session) {
+    $('#sem').hidden = false;
+    return;
+  }
+  const a = await sb.rpc('eh_admin');
+  if (a.error || a.data !== true) {
+    $('#sem').hidden = false;
+    $('#semt').textContent = 'Esta conta não tem permissão de administrador.';
+    return;
+  }
+  $('#pnl').hidden = false;
+  await carrega();
+  carregaAv();
+})();
