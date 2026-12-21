@@ -187,6 +187,13 @@ $('#f').addEventListener('submit', async (ev) => {
     }
     $('#f').hidden = true;
     const p = $('#pronto');
+    if (data && data.session) {
+      // confirmação de e-mail desligada no Supabase: já entra direto no app
+      p.className = 'msg o';
+      p.innerHTML = '<b>Conta criada!</b><br>Abrindo o app…';
+      setTimeout(() => location.replace('app.html'), 600);
+      return;
+    }
     p.className = 'msg o';
     p.innerHTML =
       '<b>Conta criada!</b><br>Enviamos um e-mail para <b></b>. Abra e toque no link para confirmar. Depois entre com o seu e-mail e senha: o teste de 48 horas já fica ativo na sua conta.<br><br><a href="entrar.html">Entrar</a>';
