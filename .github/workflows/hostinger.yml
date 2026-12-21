@@ -1,5 +1,8 @@
 # Site para a Hostinger (penaestrada.online).
-# A cada alteração em main gera o pacote pe-na-estrada-hostinger.zip em Releases (tag "site").
+# A cada alteração em main:
+#  - publica o site pronto no ramo "site" (é este ramo que a Hostinger puxa em
+#    hPanel > Avançado > GIT, com implantação automática);
+#  - gera o pacote pe-na-estrada-hostinger.zip em Releases (tag "site").
 # Se os segredos HOSTINGER_FTP_HOST, HOSTINGER_FTP_USER e HOSTINGER_FTP_PASSWORD
 # existirem (Settings > Secrets and variables > Actions), também envia direto para public_html.
 name: Site (Hostinger)
@@ -30,6 +33,15 @@ jobs:
           mkdir site && cp -r dist/. site/ && rm -f site/CNAME site/.nojekyll
           cp -r dist-demo site/demo
           (cd site && zip -qr ../pe-na-estrada-hostinger.zip .)
+      - name: Publicar o site pronto no ramo "site"
+        run: |
+          cd site
+          git init -q -b site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Site gerado de ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" site
       - name: Publicar o pacote em Releases (tag "site")
         run: |
           gh release delete site --yes --cleanup-tag 2>/dev/null || true
