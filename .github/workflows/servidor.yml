@@ -24,3 +24,10 @@ jobs:
           echo "== Esperado em www: CNAME bettingzobot-tech.github.io"
           echo "== Servidor de nomes"; dig +short NS penaestrada.online
           echo "== Quem responde hoje"; curl -sS -m 20 -o /dev/null -D - https://penaestrada.online/ | grep -iE '^HTTP|^server|^x-github|^x-nf|^cf-' || true
+      - name: E-mail do domínio (MX, SPF, DKIM, DMARC)
+        run: |
+          echo "== MX"; dig +short MX penaestrada.online
+          echo "== SPF"; dig +short TXT penaestrada.online
+          echo "== DMARC"; dig +short TXT _dmarc.penaestrada.online
+          for s in hostingermail1 hostingermail2 hostingermail3 hostingermail-a hostingermail-b hostingermail-c; do r=$(dig +short TXT $s._domainkey.penaestrada.online; dig +short CNAME $s._domainkey.penaestrada.online); [ -n "$r" ] && echo "== DKIM $s: $r"; done; true
+          echo "== SMTP smtp.hostinger.com:465"; timeout 15 openssl s_client -connect smtp.hostinger.com:465 -quiet </dev/null 2>/dev/null | head -1 || true
