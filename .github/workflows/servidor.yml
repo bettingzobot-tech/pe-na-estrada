@@ -1,0 +1,17 @@
+# Diagnóstico: confere se o servidor (Supabase) está respondendo.
+# Actions > Verificar servidor > Run workflow
+name: Verificar servidor
+on: workflow_dispatch
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Supabase (login e banco)
+        run: |
+          URL=https://bzjejlacpidygsbitlrz.supabase.co
+          KEY=sb_publishable__x-uAXezw8-M-a38mP2oNw__Hkw-msh
+          echo "== DNS"; getent hosts bzjejlacpidygsbitlrz.supabase.co || echo "SEM DNS (projeto pausado ou removido?)"
+          echo "== Login (auth/v1/health)"; curl -sS -m 20 -w '\nHTTP %{http_code}\n' "$URL/auth/v1/health" -H "apikey: $KEY" || true
+          echo "== CORS para o GitHub Pages"; curl -sS -m 20 -o /dev/null -D - -X OPTIONS "$URL/auth/v1/token?grant_type=password" \
+            -H "Origin: https://bettingzobot-tech.github.io" -H "Access-Control-Request-Method: POST" \
+            -H "Access-Control-Request-Headers: apikey,content-type,authorization,x-client-info" | grep -iE '^HTTP|access-control-allow-origin' || true
