@@ -97,6 +97,8 @@ async function autoEnd() {
 }
 let AT2 = 0;
 function tab(t) {
+  const avm = document.getElementById('avm');
+  if (avm) avm.hidden = true;
   if (t == 'rota') t = 'visual';
   if (t == 'alinha') setTimeout(() => window.alMostra && window.alMostra(), 0);
   if (t == 'agenda') setTimeout(agMostra, 0);

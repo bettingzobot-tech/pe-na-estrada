@@ -246,12 +246,24 @@
     const c = sbcli();
     if (!c) return;
     try {
-      const r = await c
-        .from('perfis')
-        .select('nome,teste_ate,plano_ate')
-        .eq('id', U.id)
-        .maybeSingle();
+      const ler = () =>
+        c.from('perfis').select('nome,teste_ate,plano_ate').eq('id', U.id).maybeSingle();
+      let r = await ler();
       if (r.error) return;
+      if (!r.data && !sessionStorage.getItem('pne_perfil_criado')) {
+        // conta criada sem perfil (ex.: cadastro sem confirmação de e-mail):
+        // cria o perfil com os dados do cadastro; o teste grátis vem do padrão do banco
+        sessionStorage.setItem('pne_perfil_criado', '1');
+        try {
+          const g = await c.auth.getUser();
+          const m = (g.data && g.data.user && g.data.user.user_metadata) || {};
+          const campos = ['nome', 'tipo', 'documento', 'razao_social', 'whatsapp', 'artista', 'funcao'];
+          const row = { id: U.id, email: U.email };
+          for (const k of campos) if (m[k]) row[k] = m[k];
+          const ins = await c.from('perfis').insert(row);
+          if (!ins.error) r = await ler();
+        } catch (x) {}
+      }
       if (!r.data) {
         localStorage.removeItem('pne_srv');
         localStorage.removeItem('pne_avisos');
