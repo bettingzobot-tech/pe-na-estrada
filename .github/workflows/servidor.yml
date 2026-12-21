@@ -13,5 +13,14 @@ jobs:
           echo "== DNS"; getent hosts bzjejlacpidygsbitlrz.supabase.co || echo "SEM DNS (projeto pausado ou removido?)"
           echo "== Login (auth/v1/health)"; curl -sS -m 20 -w '\nHTTP %{http_code}\n' "$URL/auth/v1/health" -H "apikey: $KEY" || true
           echo "== CORS para o GitHub Pages"; curl -sS -m 20 -o /dev/null -D - -X OPTIONS "$URL/auth/v1/token?grant_type=password" \
-            -H "Origin: https://bettingzobot-tech.github.io" -H "Access-Control-Request-Method: POST" \
+            -H "Origin: https://penaestrada.online" -H "Access-Control-Request-Method: POST" \
             -H "Access-Control-Request-Headers: apikey,content-type,authorization,x-client-info" | grep -iE '^HTTP|access-control-allow-origin' || true
+      - name: Domínio penaestrada.online
+        run: |
+          for h in penaestrada.online www.penaestrada.online; do
+            echo "== DNS $h"; dig +short A $h; dig +short CNAME $h; dig +short AAAA $h
+          done
+          echo "== Esperado no domínio raiz (GitHub Pages): 185.199.108.153 185.199.109.153 185.199.110.153 185.199.111.153"
+          echo "== Esperado em www: CNAME bettingzobot-tech.github.io"
+          echo "== Servidor de nomes"; dig +short NS penaestrada.online
+          echo "== Quem responde hoje"; curl -sS -m 20 -o /dev/null -D - https://penaestrada.online/ | grep -iE '^HTTP|^server|^x-github|^x-nf|^cf-' || true
