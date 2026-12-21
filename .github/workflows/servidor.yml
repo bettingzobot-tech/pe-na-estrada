@@ -41,6 +41,16 @@ jobs:
           done
           echo "== scripts e servidores citados nas páginas"
           cat site-no-ar/_app.html site-no-ar/_entrar.html site-no-ar/_index.html 2>/dev/null | grep -oE '(src|href)="[^"]+"|https?://[a-z0-9.-]+' | sort -u | head -60
+      - name: Conteúdo do que a Hostinger mudou
+        run: |
+          echo "== versao.txt"; cat site-no-ar/_versao.txt
+          echo "== /api/"; cat site-no-ar/_api_
+          echo; echo "== account-api.js"; curl -sS -m 30 -A "Mozilla/5.0" "https://penaestrada.online/assets/account-api.js?v=2" | head -c 20000
+          echo; echo "== entrar.html"; cat site-no-ar/_entrar.html
+          echo; echo "== cadastro.html (scripts)"; grep -oE '<script[^>]*>' site-no-ar/_cadastro.html
+          echo "== app.html (scripts)"; grep -oE '<script[^>]*>' site-no-ar/_app.html
+          echo "== admin.html (scripts)"; grep -oE '<script[^>]*>' site-no-ar/_admin.html
+          for a in api/auth api/login api/session api/me api/account api/conta api/perfil api/register; do echo "== /$a -> $(curl -sS -m 20 -o /dev/null -w '%{http_code}' https://penaestrada.online/$a)"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
