@@ -33,6 +33,7 @@ jobs:
           echo "== SMTP smtp.hostinger.com:465"; timeout 15 openssl s_client -connect smtp.hostinger.com:465 -quiet </dev/null 2>/dev/null | head -1 || true
       - name: Versão no ar em penaestrada.online
         run: |
-          for u in https://penaestrada.online/versao.txt https://penaestrada.online/app.html; do
-            echo "== $u"; curl -sS -m 30 -A "Mozilla/5.0" -o /tmp/r -w 'HTTP %{http_code}\n' "$u" || true; head -c 200 /tmp/r; echo
+          for c in / /index.html /app.html /versao.txt /site/versao.txt /pe-na-estrada/versao.txt /public_html/versao.txt /dist/app.html /src/app.html /package.json /.git/HEAD; do
+            code=$(curl -sS -m 30 -A "Mozilla/5.0" -o /tmp/r -w '%{http_code}' "https://penaestrada.online$c" || echo erro)
+            echo "== $c -> HTTP $code :: $(head -c 120 /tmp/r | tr '\n' ' ')"
           done
