@@ -31,3 +31,8 @@ jobs:
           echo "== DMARC"; dig +short TXT _dmarc.penaestrada.online
           for s in hostingermail1 hostingermail2 hostingermail3 hostingermail-a hostingermail-b hostingermail-c; do r=$(dig +short TXT $s._domainkey.penaestrada.online; dig +short CNAME $s._domainkey.penaestrada.online); [ -n "$r" ] && echo "== DKIM $s: $r"; done; true
           echo "== SMTP smtp.hostinger.com:465"; timeout 15 openssl s_client -connect smtp.hostinger.com:465 -quiet </dev/null 2>/dev/null | head -1 || true
+      - name: Versão no ar em penaestrada.online
+        run: |
+          for u in https://penaestrada.online/versao.txt https://penaestrada.online/app.html; do
+            echo "== $u"; curl -sS -m 30 -A "Mozilla/5.0" -o /tmp/r -w 'HTTP %{http_code}\n' "$u" || true; head -c 200 /tmp/r; echo
+          done

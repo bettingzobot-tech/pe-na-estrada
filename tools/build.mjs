@@ -149,6 +149,12 @@ if (NATIVE) {
     await fs.rm(path.join(OUT, f), { force: true });
 } else {
   extra = ' · service worker ' + (await serviceWorker(paginas));
+  // para conferir qual versão está no ar: https://penaestrada.online/versao.txt
+  const commit = (process.env.GITHUB_SHA || '').slice(0, 7);
+  await fs.writeFile(
+    path.join(OUT, 'versao.txt'),
+    `Pé na Estrada ${pkg.version}${commit ? ' · ' + commit : ''} · gerado em ${new Date().toISOString()}\n`
+  );
 }
 
 console.log(
