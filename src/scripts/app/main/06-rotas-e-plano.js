@@ -116,7 +116,7 @@ async function planoCalc(prog) {
   const av = [],
     ck = +D.margemAero || 120,
     ms = +D.margemShow || 60,
-    fm = (m) => hm(m) + (m >= 1440 ? ' (+1 dia)' : ''),
+    fm = (m) => hm(m),
     VEL = 780;
   let est = 0;
   const rota = async (a, b) => {

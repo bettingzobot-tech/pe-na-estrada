@@ -192,7 +192,7 @@ function info(s) {
     v,
     sai,
     che,
-    chegada: che === null ? '' : hm(che) + (che >= 1440 ? ' (+1 dia)' : ''),
+    chegada: che === null ? '' : hm(che),
     saidas,
   };
 }
