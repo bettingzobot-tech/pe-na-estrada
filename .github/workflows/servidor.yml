@@ -33,7 +33,16 @@ jobs:
           echo "== SMTP smtp.hostinger.com:465"; timeout 15 openssl s_client -connect smtp.hostinger.com:465 -quiet </dev/null 2>/dev/null | head -1 || true
       - name: Versão no ar em penaestrada.online
         run: |
-          for c in / /index.html /app.html /versao.txt /site/versao.txt /pe-na-estrada/versao.txt /public_html/versao.txt /dist/app.html /src/app.html /package.json /.git/HEAD; do
-            code=$(curl -sS -m 30 -A "Mozilla/5.0" -o /tmp/r -w '%{http_code}' "https://penaestrada.online$c" || echo erro)
-            echo "== $c -> HTTP $code :: $(head -c 120 /tmp/r | tr '\n' ' ')"
+          mkdir -p site-no-ar
+          for c in / /index.html /app.html /entrar.html /cadastro.html /admin.html /versao.txt /sw.js /api/ /api/auth.php /api/dados.php /api/rpc.php /api/sb-compat.js /api/config.php; do
+            f="site-no-ar/$(echo "$c" | tr '/' '_')"
+            code=$(curl -sS -m 30 -A "Mozilla/5.0" -o "$f" -w '%{http_code} %{content_type} %{size_download}B' "https://penaestrada.online$c" || echo erro)
+            echo "== $c -> $code"
           done
+          echo "== scripts e servidores citados nas páginas"
+          cat site-no-ar/_app.html site-no-ar/_entrar.html site-no-ar/_index.html 2>/dev/null | grep -oE '(src|href)="[^"]+"|https?://[a-z0-9.-]+' | sort -u | head -60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-no-ar
+          path: site-no-ar
