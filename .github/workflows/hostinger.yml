@@ -1,0 +1,42 @@
+# Site para a Hostinger (penaestrada.online).
+# A cada alteração em main gera o pacote pe-na-estrada-hostinger.zip em Releases (tag "site").
+# Se os segredos HOSTINGER_FTP_HOST, HOSTINGER_FTP_USER e HOSTINGER_FTP_PASSWORD
+# existirem (Settings > Secrets and variables > Actions), também envia direto para public_html.
+name: Site (Hostinger)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pacote:
+    runs-on: ubuntu-latest
+    env:
+      FTP_HOST: ${{ secrets.HOSTINGER_FTP_HOST }}
+      FTP_USER: ${{ secrets.HOSTINGER_FTP_USER }}
+      FTP_PASS: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build && npm run build:demo
+      - name: Montar a pasta do site
+        run: |
+          mkdir site && cp -r dist/. site/ && rm -f site/CNAME site/.nojekyll
+          cp -r dist-demo site/demo
+          (cd site && zip -qr ../pe-na-estrada-hostinger.zip .)
+      - name: Publicar o pacote em Releases (tag "site")
+        run: |
+          gh release delete site --yes --cleanup-tag 2>/dev/null || true
+          gh release create site pe-na-estrada-hostinger.zip --title "Site para a Hostinger" \
+            --notes "Extraia o zip dentro de public_html (Gerenciador de Arquivos da Hostinger)." --prerelease
+      - name: Enviar para a Hostinger por FTP
+        if: env.FTP_HOST != ''
+        run: |
+          sudo apt-get install -y -qq lftp
+          lftp -u "$FTP_USER","$FTP_PASS" "$FTP_HOST" -e "set ftp:ssl-allow yes; set ssl:verify-certificate no; mirror -R --verbose --parallel=4 site/ public_html/; bye"

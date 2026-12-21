@@ -133,7 +133,7 @@ if (NATIVE) {
     '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">' +
       '<style>html,body{margin:0;height:100%;background:#0b0d12}</style><script>location.replace("app.html")</script>'
   );
-  for (const f of ['CNAME', '.nojekyll', 'manifest.webmanifest'])
+  for (const f of ['CNAME', '.nojekyll', '.htaccess', 'manifest.webmanifest'])
     await fs.rm(path.join(OUT, f), { force: true });
 } else if (DEMO) {
   // a demonstração abre direto no app
@@ -145,7 +145,7 @@ if (NATIVE) {
       '</title><meta name="claude:search" content="Demonstração do app Pé na Estrada: cole a agenda de shows e o app monta o cronograma de turnê em imagem e PDF para a equipe. Abas para criar, ver o cronograma, alinhar, mapa de palco, editar e conta, em tema escuro com menu inferior.">'
     )
   );
-  for (const f of ['CNAME', '.nojekyll', 'manifest.webmanifest'])
+  for (const f of ['CNAME', '.nojekyll', '.htaccess', 'manifest.webmanifest'])
     await fs.rm(path.join(OUT, f), { force: true });
 } else {
   extra = ' · service worker ' + (await serviceWorker(paginas));

@@ -1,10 +1,6 @@
-# Publica o site oficial no GitHub Pages a cada alteração em main.
-#   https://penaestrada.online/           -> página de vendas
-#   https://penaestrada.online/app.html   -> o app (com login)
-#   https://penaestrada.online/admin.html -> painel do administrador
-#   https://penaestrada.online/demo/      -> demonstração sem login
-# Para ativar (uma vez): Settings > Pages > Source: GitHub Actions
-# e Custom domain: penaestrada.online (DNS apontando para o GitHub).
+# Cópia de testes no GitHub Pages (o site oficial fica na Hostinger: hostinger.yml).
+#   https://bettingzobot-tech.github.io/pe-na-estrada/app.html
+#   https://bettingzobot-tech.github.io/pe-na-estrada/demo/
 name: Site (GitHub Pages)
 on:
   push:
@@ -37,7 +33,7 @@ jobs:
       - run: npm run build:demo
       - name: Montar a pasta publicada
         run: |
-          # dist/CNAME (penaestrada.online) vem de public/ e fica no site
+          rm -f dist/CNAME dist/.htaccess
           cp -r dist-demo dist/demo
           touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3

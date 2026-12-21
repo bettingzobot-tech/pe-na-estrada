@@ -1,0 +1,24 @@
+# Hostinger (LiteSpeed/Apache): HTTPS, cache e tipos de arquivo
+Options -Indexes
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+AddType application/manifest+json .webmanifest
+AddType font/woff2 .woff2
+
+<IfModule mod_headers.c>
+  # páginas e service worker: sempre buscar a versão nova
+  <FilesMatch "\.(html|webmanifest)$|^sw\.js$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # demais arquivos: 1 hora (o service worker já atualiza o app)
+  <FilesMatch "\.(js|css|woff2|png|jpg|svg|json|pdf)$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+  <Files "sw.js">
+    Header set Cache-Control "no-cache"
+  </Files>
+</IfModule>
