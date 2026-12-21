@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cadastro | Pé na Estrada</title>
+<meta name="theme-color" content="#1463ff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="fonts/site.css"><link rel="stylesheet" href="assets/cadastro.e686c259f8.css">
+</head><body><main>
+<div class="logo"><img src="icon-192.png" alt="">Pé na Estrada</div>
+<h1>Crie sua conta e teste grátis por 48 horas</h1>
+<p class="sub">Preencha uma vez. Depois é só entrar com e-mail e senha.</p>
+<div id="aviso" class="msg"></div>
+<form id="f" novalidate autocomplete="on">
+<fieldset><legend>Quem é você</legend>
+ <label>Tipo de cadastro<select id="tipo"><option value="PF">Pessoa física (CPF)</option><option value="PJ">Pessoa jurídica (CNPJ)</option></select></label>
+ <label id="razw" hidden>Razão social<input id="razao" maxlength="140"></label>
+ <label><span id="doclbl">CPF</span><input id="doc" inputmode="numeric" autocomplete="off" required maxlength="18"></label>
+ <label>Nome completo do responsável<input id="nome" autocomplete="name" required maxlength="120"></label>
+</fieldset>
+<fieldset><legend>Acesso</legend>
+ <label>E-mail (será o seu login)<input id="email" type="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="email" required maxlength="160"></label>
+ <div class="g2"><label>Senha (mínimo 8 caracteres)<input id="senha" type="password" autocomplete="new-password" minlength="8" required maxlength="72"></label>
+ <label>Repita a senha<input id="senha2" type="password" autocomplete="new-password" required maxlength="72"></label></div>
+ <label>WhatsApp com DDD<input id="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(75) 99999-9999" required maxlength="20"></label>
+</fieldset>
+<fieldset><legend>Endereço completo</legend>
+ <label>CEP<input id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" required maxlength="9"></label>
+ <label>Rua / avenida<input id="rua" autocomplete="address-line1" required maxlength="140"></label>
+ <div class="g2"><label>Número<input id="numero" autocomplete="off" required maxlength="12"></label><label>Complemento<input id="complemento" autocomplete="address-line2" maxlength="60"></label></div>
+ <label>Bairro<input id="bairro" required maxlength="80"></label>
+ <div class="g3"><label>Cidade<input id="cidade" autocomplete="address-level2" required maxlength="80"></label><label>UF<input id="uf" autocomplete="address-level1" required maxlength="2" style="text-transform:uppercase"></label></div>
+</fieldset>
+<fieldset><legend>Seu trabalho</legend>
+ <label>Artista ou banda<input id="artista" required maxlength="120"></label>
+ <label>Sua função no artista<select id="funcao" required><option value="">Escolha…</option><option>Produtor(a)</option><option>Tour manager</option><option>Road manager</option><option>Empresário(a) / manager</option><option>Assistente de produção</option><option>Músico(a) / artista</option><option>Técnico(a) de som</option><option>Técnico(a) de luz</option><option>Outra</option></select></label>
+ <label id="outraw" hidden>Qual função?<input id="outra" maxlength="60"></label>
+</fieldset>
+<details><summary>Termos e privacidade</summary><p>Usamos seus dados só para criar a sua conta, liberar o teste e o plano, e falar com você sobre o Pé na Estrada. Não vendemos seus dados. Você pode pedir a correção ou a exclusão da conta pelo WhatsApp de contato. Estes termos são um texto inicial e devem ser revisados por um advogado antes de vender.</p></details>
+<label class="chk"><input id="aceite" type="checkbox" required><span>Li e aceito os termos e a política de privacidade.</span></label>
+<label class="chk"><input id="novid" type="checkbox"><span>Quero receber novidades e promoções do Pé na Estrada (opcional).</span></label>
+<div id="ts" style="margin:0 0 12px"></div>
+<div id="erro" class="msg"></div>
+<button id="enviar" type="submit">Criar conta e começar o teste</button>
+<p style="text-align:center"><small>Já tem conta? <a href="entrar.html" style="display:inline-block;padding:10px 6px">Entrar</a> · <a href="index.html" style="display:inline-block;padding:10px 6px">Voltar ao início</a></small></p>
+</form>
+<div id="pronto" class="msg"></div>
+</main>
+<script src="supabase.min.js"></script>
+<script src="assets/cadastro.874692d4cb.js"></script></body></html>

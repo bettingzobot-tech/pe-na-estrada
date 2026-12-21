@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entrar | Pé na Estrada</title><meta name="theme-color" content="#1463ff"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="fonts/site.css"><link rel="stylesheet" href="assets/entrar.1f19737d74.css"><script src="assets/demo.aa85b1a080.js"></script>
+</head><body><main>
+<div class="logo"><img src="icon-192.png" alt="">Pé na Estrada</div>
+<div id="aviso" class="msg"></div>
+<section id="login"><h1>Entrar</h1><form id="f" class="card" novalidate>
+<label>E-mail<input id="email" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+<label>Senha<input id="senha" type="password" autocomplete="current-password" required></label>
+<div id="erro" class="msg"></div><button id="ok" type="submit">Entrar</button>
+<button type="button" class="s" id="esq">Esqueci a senha</button><button type="button" class="s" id="reenv" hidden>Reenviar e-mail de confirmação</button></form>
+<p style="text-align:center"><small>Ainda não tem conta? <a href="cadastro.html" style="display:inline-block;padding:10px 6px">Cadastre-se e teste grátis</a></small></p></section>
+<section id="rec" hidden><h1>Recuperar senha</h1><form id="fr" class="card" novalidate>
+<p style="margin:0 0 12px"><small>Digite o e-mail da sua conta. Vamos enviar um link para você criar uma nova senha.</small></p>
+<label>E-mail cadastrado<input id="remail" type="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+<div id="erro3" class="msg"></div><button id="rbtn" type="submit">Enviar link de nova senha</button>
+<button type="button" class="s" id="rvolta">Voltar para entrar</button></form></section>
+<section id="nova" hidden><h1>Nova senha</h1><form id="fn" class="card" novalidate>
+<label>Nova senha (mínimo 8 caracteres)<input id="ns1" type="password" autocomplete="new-password" minlength="8" maxlength="72"></label>
+<label>Repita a nova senha<input id="ns2" type="password" autocomplete="new-password" minlength="8" maxlength="72"></label>
+<div id="erro2" class="msg"></div><button id="nsb" type="submit">Salvar nova senha</button></form></section>
+<section id="conta" hidden><h1>Olá!</h1><div class="card"><b id="nome"></b><br><small id="situ"></small></div>
+<div class="card"><b>Instalar o app no celular</b><p style="margin:6px 0"><small id="dica">Toque no botão abaixo.</small></p><button id="inst" type="button">Instalar o Pé na Estrada</button></div>
+<a class="b" href="app.html">Abrir o app</a><button class="s" id="sair" type="button">Sair</button></section>
+</main>
+<script src="supabase.min.js"></script>
+<script src="assets/entrar.255c521fbe.js"></script></body></html>
